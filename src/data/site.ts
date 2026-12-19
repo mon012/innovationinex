@@ -6,8 +6,8 @@ export type Article = GeneratedArticle & { description?: string; updated?: strin
 
 const overrides: Record<string, Partial<Article>> = {
   "seminar-clean-room-technology": {
-    title: "สัมนาออนไลน์ “ระบบอากาศสะอาดและห้อง clean room”",
-    description: "สรุปสัมนาออนไลน์เรื่องระบบอากาศสะอาดและห้อง Clean Room ตั้งแต่การควบคุมคุณภาพอากาศ เทคนิคการออกแบบและบำรุงรักษา ไปจนถึงการใช้งานในอุตสาหกรรมอิเล็กทรอนิกส์และยา"
+    title: "สัมมนาออนไลน์ “ระบบอากาศสะอาดและห้อง clean room”",
+    description: "สรุปสัมมนาออนไลน์เรื่องระบบอากาศสะอาดและห้อง Clean Room ตั้งแต่การควบคุมคุณภาพอากาศ เทคนิคการออกแบบและบำรุงรักษา ไปจนถึงการใช้งานในอุตสาหกรรมอิเล็กทรอนิกส์และยา"
   },
   // General explainer; the factory-specific article below owns "ระบบ HVAC โรงงาน".
   "hvac-system": {
@@ -21,6 +21,7 @@ const overrides: Record<string, Partial<Article>> = {
     description: "เลือกระบบ HVAC สำหรับโรงงานอุตสาหกรรม เปรียบเทียบระบบกลาง ระบบแยกส่วน และระบบพลังงานทดแทน พร้อมแนวทางออกแบบประหยัดพลังงานและการบำรุงรักษา"
   },
   "ventilation-industry": {
+    title: "ระบบระบายอากาศในโรงงาน คืออะไร? มีกี่ประเภท",
     description: "ระบบระบายอากาศในโรงงานอุตสาหกรรมคืออะไร มีกี่ประเภท ทั้งระบบเจือจางอากาศ Make-up Air และระบบดูดอากาศเสียเฉพาะจุด พร้อมวัตถุประสงค์และข้อจำกัดของแต่ละแบบ"
   },
   "cleanroom-class": {
@@ -29,10 +30,12 @@ const overrides: Record<string, Partial<Article>> = {
     description: "ห้องคลีนรูมคืออะไร แบ่ง Class อย่างไรตาม ISO 14644-1 และ FED-STD-209E พร้อมตารางจำนวนอนุภาค เกรด GMP A–D ค่าออกแบบระบบอากาศ และการเลือกผนังคลีนรูม"
   },
   "hepa-filter": {
+    title: "HEPA Filter (แผ่นกรอง HEPA) คืออะไร? ทำงานอย่างไร",
     description: "แผ่นกรอง HEPA คืออะไร ทำไมต้องวัดที่ 0.3 ไมครอน ทำจากอะไรและดักจับอนุภาคอย่างไร ต่างจาก True HEPA หรือไม่ และใช้ในงานใดบ้าง ตั้งแต่บ้านถึงห้องคลีนรูม"
   },
   "clean-air-indoor-for-life": {
-    description: "งานสัมนา “Clean Air Indoor for Life” อากาศสะอาดปลอดภัยเพื่อคุณภาพชีวิตที่ดี บรรยายโดยกรรมการผู้จัดการ Eco Value Power ในงาน NBI Business Visit"
+    title: "[งานสัมมนา] อากาศสะอาดปลอดภัยเพื่อคุณภาพชีวิตที่ดี",
+    description: "งานสัมมนา “Clean Air Indoor for Life” อากาศสะอาดปลอดภัยเพื่อคุณภาพชีวิตที่ดี บรรยายโดยกรรมการผู้จัดการ Eco Value Power ในงาน NBI Business Visit"
   }
 };
 
@@ -46,6 +49,16 @@ export const articles: Article[] = generatedArticles
   .filter((article) => !["ระบบอากาศสะอาด-gmp", "webinar-clean-air-life"].includes(article.slug))
   .map((article) => {
     const merged = { ...article, ...overrides[article.slug] };
+    // Migrated posts misspell สัมมนา (seminar) as สัมนา, and one title has งาม for งาน.
+    for (const key of ["title", "excerpt", "description", "contentHtml"] as const) {
+      const value = merged[key];
+      if (typeof value === "string") merged[key] = value.replaceAll("งามสัมนา", "งานสัมมนา").replaceAll("สัมนา", "สัมมนา");
+    }
+    // Answer "HVAC ย่อมาจาก / คืออะไร" in the first sentence, where Google takes snippets from.
+    if (article.slug === "hvac-system") merged.contentHtml = replaceOnce(merged.contentHtml,
+      "<p>HVAC [Heating, Ventilation, Air Conditioning] ย่อมาจากการทำความร้อน, ",
+      "<p><strong>HVAC ย่อมาจาก Heating, Ventilation and Air Conditioning</strong> คือระบบทำความร้อน ระบายอากาศ และปรับอากาศ ที่ควบคุมอุณหภูมิ ความชื้น และคุณภาพอากาศภายในอาคาร ประกอบด้วยการทำความร้อน, "
+    );
     // Point the general explainer at the factory article so the two stop competing for the same queries.
     if (article.slug === "hvac-system") merged.contentHtml = replaceOnce(merged.contentHtml,
       "<p>ส่วนเครื่องปรับอากาศเป็นเพียงชิ้นส่วนเดียวของระบบนี้</p>",
@@ -64,6 +77,23 @@ export const articles: Article[] = generatedArticles
     }
     return merged;
   });
+
+// "Continue exploring" cards: topical neighbours instead of the first three articles, so links pass relevance.
+const relatedSlugs: Record<string, string[]> = {
+  "cleanroom-class": ["hepa-filter", "hvac-system", "seminar-clean-room-technology"],
+  "hepa-filter": ["cleanroom-class", "clean-air-indoor-for-life", "hvac-system"],
+  "hvac-system": ["ระบบ-hvac-ในโรงงาน", "ventilation-industry", "cleanroom-class"],
+  "ระบบ-hvac-ในโรงงาน": ["hvac-system", "ventilation-industry", "cleanroom-class"],
+  "ventilation-industry": ["hvac-system", "ระบบ-hvac-ในโรงงาน", "hepa-filter"],
+  "seminar-clean-room-technology": ["cleanroom-class", "hepa-filter", "clean-air-indoor-for-life"],
+  "clean-air-indoor-for-life": ["hepa-filter", "ventilation-industry", "seminar-clean-room-technology"]
+};
+
+export const relatedArticles = (slug: string): Article[] => {
+  const picked = (relatedSlugs[slug] ?? []).map((s) => articles.find((a) => a.slug === s)).filter((a): a is Article => !!a);
+  const rest = articles.filter((a) => a.slug !== slug && !picked.includes(a));
+  return [...picked, ...rest].slice(0, 3);
+};
 
 export const solutions = [
   {

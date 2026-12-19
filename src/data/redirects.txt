@@ -6,3 +6,5 @@
 /hvac-load-calculator/ /solution/ 301
 /pm25-today/ /article/ 301
 /sitemap.xml /sitemap-index.xml 301
+/%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%9A%E0%B8%AD%E0%B8%B2%E0%B8%81%E0%B8%B2%E0%B8%A8%E0%B8%AA%E0%B8%B0%E0%B8%AD%E0%B8%B2%E0%B8%94-gmp/ /cleanroom-class/ 301
+/webinar-clean-air-life/ /clean-air-indoor-for-life/ 301

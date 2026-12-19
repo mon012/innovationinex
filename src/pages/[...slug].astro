@@ -7,7 +7,7 @@ import HorizontalAccordion from "../components/HorizontalAccordion.astro";
 import SolutionDetail from "../components/SolutionDetail.astro";
 import SiteImage from "../components/SiteImage.astro";
 import ArticleContent from "../components/ArticleContent.astro";
-import { articles, solutions, type Article } from "../data/site";
+import { articles, relatedArticles, solutions, type Article } from "../data/site";
 import { standardPages, type StandardPage } from "../data/pages";
 import { imageUrl } from "../utils/images";
 
@@ -65,7 +65,7 @@ const schema = article ? {
     <>
       <section class="page-hero"><SiteImage src={article.image} alt={article.title} width={1600} height={900} fetchpriority="high" decoding="async" /><div class="shell"><p class="eyebrow" style="color:var(--aqua)">Air quality insight</p><h1 class="display">{article.title}</h1><p class="lede">{article.excerpt}</p></div></section>
       <section class="chapter"><div class="shell article-layout"><aside class="article-aside"><p>Updated<br /><strong>{article.updated ?? article.published}</strong></p><p>iNEX Engineering Team</p></aside><article class="prose"><ArticleContent html={articleContentHtml!} /></article></div></section>
-      <section class="chapter chapter--tight" style="background:var(--mist)"><div class="shell"><p class="eyebrow">Continue exploring</p><h2 class="display display--medium">มองระบบอากาศให้ครบทั้งภาพ</h2><div class="article-grid">{articles.filter((item) => item.slug !== article.slug).slice(0,3).map((item) => <a class="article-card" href={`/${item.slug}/`}><div class="article-thumb"><SiteImage src={item.image} alt={item.title} width={1600} height={1000} loading="lazy" decoding="async" /></div><h3>{item.title}</h3><p>{item.excerpt}</p></a>)}</div></div></section>
+      <section class="chapter chapter--tight" style="background:var(--mist)"><div class="shell"><p class="eyebrow">Continue exploring</p><h2 class="display display--medium">มองระบบอากาศให้ครบทั้งภาพ</h2><div class="article-grid">{relatedArticles(article.slug).map((item) => <a class="article-card" href={`/${item.slug}/`}><div class="article-thumb"><SiteImage src={item.image} alt={item.title} width={1600} height={1000} loading="lazy" decoding="async" /></div><h3>{item.title}</h3><p>{item.excerpt}</p></a>)}</div></div></section>
     </>
   ) : (
     <>
