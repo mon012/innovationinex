@@ -19,7 +19,7 @@ export function getStaticPaths() {
 
 interface Props { page?: StandardPage; article?: Article; }
 const { page, article } = Astro.props;
-const title = article ? `${article.title} — iNEX` : page!.title;
+const title = article ? article.seoTitle ?? `${article.title} — iNEX` : page!.title;
 const description = article ? article.description ?? article.excerpt : page!.description;
 const image = article?.image ?? page!.image;
 const articleContentHtml = article?.contentHtml.replace(/<img([^>]*?)\salt(?=\s|>)/g, `<img$1 alt="${article!.title.replaceAll('"', '&quot;')}"`).replace(

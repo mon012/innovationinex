@@ -1,7 +1,7 @@
 // Hand-written sections layered onto the migrated WordPress articles (articles.generated.ts is regenerated, so edits live here).
 // `before` inserts ahead of an existing heading; `append` goes at the end of the article.
 
-const table = (head: string[], rows: string[][]) =>
+export const table = (head: string[], rows: string[][]) =>
   `<div class="table-scroll"><table><thead><tr>${head.map((cell) => `<th scope="col">${cell}</th>`).join("")}</tr></thead><tbody>${
     rows.map((row) => `<tr>${row.map((cell, index) => index === 0 ? `<th scope="row">${cell}</th>` : `<td>${cell}</td>`).join("")}</tr>`).join("")
   }</tbody></table></div>`;
@@ -25,7 +25,7 @@ export const articleAdditions: Record<string, ArticleAddition> = {
 <h3>3. ระบบ VRF / VRV (Variable Refrigerant Flow)</h3>
 <p>คอนเดนซิ่งยูนิตหนึ่งชุดต่อกับคอยล์เย็นภายในได้หลายตัว และปรับปริมาณสารทำความเย็นตามภาระของแต่ละโซน จึงควบคุมอุณหภูมิแยกห้องได้และประหยัดพลังงานเมื่อใช้งานไม่เต็มพิกัด เหมาะกับสำนักงาน โรงแรม และอาคารขนาดกลาง</p>
 <h3>4. ระบบน้ำเย็นส่วนกลาง (Chilled Water System)</h3>
-<p>เครื่องทำน้ำเย็น (Chiller) ผลิตน้ำเย็นแล้วสูบไปยังเครื่องส่งลมเย็น (Air Handling Unit: AHU) หรือ Fan Coil Unit ในแต่ละพื้นที่ ระบบแบบระบายความร้อนด้วยน้ำจะมีหอผึ่งเย็น (Cooling Tower) ร่วมด้วย ลงทุนสูงแต่มีประสิทธิภาพดีที่สุดในอาคารขนาดใหญ่ เช่น โรงพยาบาล ห้างสรรพสินค้า อาคารสูง และโรงงานที่มีภาระความร้อนสูง ระบบห้องคลีนรูมส่วนใหญ่ก็ใช้ AHU จากระบบนี้</p>
+<p>เครื่องทำน้ำเย็น (Chiller) ผลิตน้ำเย็นแล้วสูบไปยัง<a href="/ahu-fcu/">เครื่องส่งลมเย็น (Air Handling Unit: AHU) หรือ Fan Coil Unit</a> ในแต่ละพื้นที่ ระบบแบบระบายความร้อนด้วยน้ำจะมีหอผึ่งเย็น (Cooling Tower) ร่วมด้วย ลงทุนสูงแต่มีประสิทธิภาพดีที่สุดในอาคารขนาดใหญ่ เช่น โรงพยาบาล ห้างสรรพสินค้า อาคารสูง และโรงงานที่มีภาระความร้อนสูง ระบบห้องคลีนรูมส่วนใหญ่ก็ใช้ AHU จากระบบนี้</p>
 <p>ทั้ง 4 แบบมักทำงานร่วมกับ<strong>ระบบเติมอากาศและระบายอากาศ</strong> เช่น Fresh Air Unit หรือเครื่องแลกเปลี่ยนความร้อน (ERV/HRV) ซึ่งนำอากาศภายนอกเข้ามาโดยดึงความเย็นจากอากาศที่ระบายทิ้งกลับมาใช้ ช่วยให้คุณภาพอากาศภายในดีขึ้นโดยไม่เพิ่มภาระเครื่องปรับอากาศมากเกินไป</p>
 <h2>เลือกระบบ HVAC ให้เหมาะกับอาคาร</h2>
 <p>ไม่มีระบบใดดีที่สุดสำหรับทุกอาคาร การเลือกต้องเริ่มจากภาระการทำความเย็น (Cooling Load) ลักษณะการใช้งาน ความต้องการด้านคุณภาพอากาศ และงบประมาณทั้งค่าลงทุนและค่าใช้จ่ายระยะยาว ตารางนี้เป็นจุดเริ่มต้นสำหรับการพิจารณา</p>
@@ -118,7 +118,7 @@ ${table(["ISO Class", "อัตราการเปลี่ยนอากา
 </ul>
 <h2>ส่วนประกอบของห้องคลีนรูม</h2>
 <ul>
-<li><strong>ระบบส่งลม</strong> ได้แก่ AHU ชุดกรอง HEPA หรือ ULPA ที่ฝ้าเพดาน หรือ Fan Filter Unit (FFU) และท่อลมกลับ</li>
+<li><strong>ระบบส่งลม</strong> ได้แก่ <a href="/ahu-fcu/">AHU</a> ชุดกรอง HEPA หรือ ULPA ที่ฝ้าเพดาน หรือ Fan Filter Unit (FFU) และท่อลมกลับ</li>
 <li><strong>ผนังและฝ้า</strong> แผ่นผนังสำเร็จรูป (Sandwich Panel) ที่ผิวเรียบ ไม่ปล่อยอนุภาค</li>
 <li><strong>พื้น</strong> อีพ็อกซี่หรือไวนิลแบบไร้รอยต่อ บางงานต้องใช้ชนิดนำไฟฟ้าสถิต (ESD)</li>
 <li><strong>จุดผ่านเข้าออก</strong> แอร์ล็อก ห้องเปลี่ยนชุด Air Shower และ Pass Box สำหรับส่งวัสดุ พร้อมประตูแบบ Interlock ที่ไม่ให้เปิดพร้อมกัน</li>

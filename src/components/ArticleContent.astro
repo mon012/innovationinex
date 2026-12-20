@@ -1,6 +1,8 @@
 ---
 import SiteImage from "./SiteImage.astro";
 import CleanroomHvac from "./figures/CleanroomHvac.astro";
+import AhuAirflow from "./figures/AhuAirflow.astro";
+import FcuAirflow from "./figures/FcuAirflow.astro";
 
 interface Props { html: string; }
 const { html } = Astro.props;
@@ -48,6 +50,6 @@ if (cursor < html.length) parts.push({ type: "html", value: html.slice(cursor) }
 {parts.map((part) => part.type === "html"
   ? <Fragment set:html={part.value} />
   : part.type === "figure"
-  ? (part.name === "cleanroom-hvac" ? <CleanroomHvac /> : null)
+  ? (part.name === "cleanroom-hvac" ? <CleanroomHvac /> : part.name === "ahu" ? <AhuAirflow /> : part.name === "fcu" ? <FcuAirflow /> : null)
   : <SiteImage src={part.src} alt={part.alt} width={part.width} height={part.height} loading={part.loading} decoding={part.decoding} class={part.className} />
 )}

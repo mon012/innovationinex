@@ -1,8 +1,10 @@
 import { articles as generatedArticles, type Article as GeneratedArticle } from "./articles.generated";
 import { articleAdditions } from "./article-additions";
+import { handwrittenArticles } from "./articles-handwritten";
 
 // `description` is the meta description; the migrated excerpts are cut mid-sentence, so write them by hand.
-export type Article = GeneratedArticle & { description?: string; updated?: string };
+// `seoTitle` replaces the "<title> — iNEX" tag when the H1 is too long for search results.
+export type Article = GeneratedArticle & { description?: string; updated?: string; seoTitle?: string };
 
 const overrides: Record<string, Partial<Article>> = {
   "seminar-clean-room-technology": {
@@ -45,7 +47,7 @@ const replaceOnce = (html: string, find: string, replace: string) => {
   return html.replace(find, replace);
 };
 
-export const articles: Article[] = generatedArticles
+const migratedArticles: Article[] = generatedArticles
   .filter((article) => !["ระบบอากาศสะอาด-gmp", "webinar-clean-air-life"].includes(article.slug))
   .map((article) => {
     const merged = { ...article, ...overrides[article.slug] };
@@ -64,6 +66,11 @@ export const articles: Article[] = generatedArticles
       "<p>ส่วนเครื่องปรับอากาศเป็นเพียงชิ้นส่วนเดียวของระบบนี้</p>",
       `<p>ส่วนเครื่องปรับอากาศเป็นเพียงชิ้นส่วนเดียวของระบบนี้</p><p>หากต้องการรายละเอียดการเลือกและออกแบบระบบสำหรับงานผลิต อ่านต่อที่ <a href="/${encodeURI("ระบบ-hvac-ในโรงงาน")}/">ระบบ HVAC ในโรงงานอุตสาหกรรม</a></p>`
     );
+    // Inbound link to the AHU/FCU explainer from the central-system description.
+    if (article.slug === "ระบบ-hvac-ในโรงงาน") merged.contentHtml = replaceOnce(merged.contentHtml,
+      "ระบบนี้เหมาะสำหรับโรงงานขนาดใหญ่เพราะสามารถควบคุมอุณหภูมิได้อย่างทั่วถึงและมีประสิทธิภาพ</p>",
+      'ระบบนี้เหมาะสำหรับโรงงานขนาดใหญ่เพราะสามารถควบคุมอุณหภูมิได้อย่างทั่วถึงและมีประสิทธิภาพ เครื่องส่งลมที่ใช้ในระบบนี้คือ AHU และ FCU ดูความต่างได้ที่ <a href="/ahu-fcu/">AHU กับ FCU คืออะไร ต่างกันอย่างไร</a></p>'
+    );
     if (article.slug === "cleanroom-class") {
       // Migration flattened the exponent and understated where unidirectional flow is used.
       merged.contentHtml = replaceOnce(merged.contentHtml, "มีไม่เกิน 105 = 100,000", "มีไม่เกิน 10<sup>5</sup> = 100,000");
@@ -78,11 +85,15 @@ export const articles: Article[] = generatedArticles
     return merged;
   });
 
+// Newest first, as on the Insights listing.
+export const articles: Article[] = [...handwrittenArticles, ...migratedArticles];
+
 // "Continue exploring" cards: topical neighbours instead of the first three articles, so links pass relevance.
 const relatedSlugs: Record<string, string[]> = {
-  "cleanroom-class": ["hepa-filter", "hvac-system", "seminar-clean-room-technology"],
-  "hepa-filter": ["cleanroom-class", "clean-air-indoor-for-life", "hvac-system"],
-  "hvac-system": ["ระบบ-hvac-ในโรงงาน", "ventilation-industry", "cleanroom-class"],
+  "cleanroom-class": ["ahu-fcu", "hepa-filter", "hvac-system"],
+  "ahu-fcu": ["cleanroom-class", "hepa-filter", "hvac-system"],
+  "hepa-filter": ["cleanroom-class", "ahu-fcu", "clean-air-indoor-for-life"],
+  "hvac-system": ["ahu-fcu", "ระบบ-hvac-ในโรงงาน", "ventilation-industry"],
   "ระบบ-hvac-ในโรงงาน": ["hvac-system", "ventilation-industry", "cleanroom-class"],
   "ventilation-industry": ["hvac-system", "ระบบ-hvac-ในโรงงาน", "hepa-filter"],
   "seminar-clean-room-technology": ["cleanroom-class", "hepa-filter", "clean-air-indoor-for-life"],
