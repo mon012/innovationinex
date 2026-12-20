@@ -219,7 +219,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .footer-brand p { color: rgba(255,255,255,.58); }
 .footer-col h3 { margin: 0 0 1.3rem; color: var(--aqua); font-family: var(--display); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; }
 .footer-col a { display: block; margin: .7rem 0; color: rgba(255,255,255,.72); }
-.footer-bottom { display: flex; justify-content: space-between; gap: 1rem; margin-top: 5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,.13); color: rgba(255,255,255,.44); font-size: .76rem; }
+.footer-bottom { display: flex; justify-content: center; text-align: center; gap: 1rem; margin-top: 5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,.13); color: rgba(255,255,255,.44); font-size: .76rem; }
 
 @media (min-width: 1200px) {
   .hero .display { font-size: clamp(4.6rem, 5.8vw, 6.5rem); }
@@ -270,7 +270,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .solution-gallery-grid img { height: auto; aspect-ratio: 4/3; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .footer-brand { grid-column: span 2; }
-  .footer-bottom { display: grid; }
+  .footer-bottom { display: grid; justify-items: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
